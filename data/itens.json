@@ -385,6 +385,11 @@
       "compartimentosFixos": 1,
       "usos": 0,
       "descricao": "Ilumina claramente até 6 m e parcialmente por mais 6 m. Dura 1 hora acesa, exige uma mão e é consumida pelo uso."
+    },
+    "flags": {
+      "sangue-escuro-fear-and-hunger": {
+        "iluminacao": "tocha"
+      }
     }
   },
   {
@@ -398,6 +403,11 @@
       "compartimentosFixos": 1,
       "usos": 0,
       "descricao": "Produz a mesma iluminação da tocha. Um frasco de óleo mantém sua chama por 4 horas. Exige uma mão ou uma superfície de apoio."
+    },
+    "flags": {
+      "sangue-escuro-fear-and-hunger": {
+        "iluminacao": "lamparina"
+      }
     }
   },
   {
@@ -411,6 +421,11 @@
       "compartimentosFixos": 1,
       "usos": 0,
       "descricao": "Uma carga para lamparina. Óleo derramado pode alimentar fogo, mas não explode por conta própria."
+    },
+    "flags": {
+      "sangue-escuro-fear-and-hunger": {
+        "iluminacao": "oleo"
+      }
     }
   },
   {
@@ -534,7 +549,8 @@
           {
             "tipo": "texto"
           }
-        ]
+        ],
+        "usosPorUnidade": 3
       }
     }
   },

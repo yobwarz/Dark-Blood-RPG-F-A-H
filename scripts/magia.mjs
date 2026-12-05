@@ -3,6 +3,7 @@
  * Magias são habilidades com flags { tipo: "magia" }; pergaminhos são equipamentos com flags { tipo: "pergaminho" }.
  */
 import { FH, parte, adulto, falar, botaoChat, formulario, confirmar, registrarBotao, caminhoFlag } from "./util.mjs";
+import {consumeUnits} from './recursos.mjs';
 
 const tipoDe = (item) => item.getFlag(FH, "tipo");
 
@@ -67,7 +68,7 @@ async function conjurar(ator, item) {
 async function usarPergaminho(ator, item) {
   if (item.system.quantidade <= 0) return ui.notifications.warn("Nenhuma unidade deste pergaminho.");
   await ator.gastarAcoes(1);
-  await item.update({ "system.quantidade": item.system.quantidade - 1 });
+  await consumeUnits(item);
   if (item.getFlag(FH, "efeitos")) return; // Pergaminho da Vitalidade usa o fluxo de consumíveis
   await executarEfeito(ator, item.getFlag(FH, "magia") ?? item.name, item.flags[FH] ?? {}, "pergaminho consumido, sem custo de PV");
 }

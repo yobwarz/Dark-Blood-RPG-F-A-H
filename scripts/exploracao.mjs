@@ -2,6 +2,8 @@
  * Parte Exploração: tabelas de descobertas e achados, recompensas de criaturas e consumíveis.
  */
 import { FH, parte, falar, escolher, pedirGM, tabelas, sortearFaixa, caminhoFlag } from "./util.mjs";
+import {resourceAction,requireResource,consumeUse,spendResourceAction} from './recursos.mjs';
+import {lightKind,lightData,lightAction,advanceLightTime} from './iluminacao.mjs';
 
 /* ------------------------------- tabelas --------------------------------- */
 
@@ -38,12 +40,13 @@ export async function rolarRecompensa() {
 
 export async function contextoConsumiveis(ator) {
   const lista = ator.items
-    .filter((i) => i.type === "equipamento" && i.getFlag(FH, "consumivel"))
+    .filter((i) => i.type === "equipamento" && i.getFlag(FH, "consumivel") && i.system.quantidade > 0)
     .map((i) => ({
       id: i.id, nome: i.name, img: i.img, quantidade: i.system.quantidade, usos: i.system.usos,
       resumo: i.system.descricao?.slice(0, 90) ?? ""
     }));
-  return { consumiveis: lista, tem: lista.length > 0 };
+  const luzes=ator.items.filter(i=>['tocha','lamparina'].includes(lightKind(i))&&i.system.quantidade>0).map(i=>({id:i.id,nome:i.name,img:i.img,...lightData(i),lamparina:lightKind(i)==='lamparina'}));
+  return { consumiveis: lista, tem: lista.length > 0, luzes, gm:game.user.isGM };
 }
 
 async function escolherExaustao(ator) {
@@ -58,10 +61,12 @@ async function escolherExaustao(ator) {
 }
 
 export async function usarConsumivel(ator, item) {
+ return resourceAction(ator,async()=>{
+  requireResource(ator,item);if(!item.flags?.[FH]?.consumivel)throw Error('Este item não é um consumível da expansão.');
   if ((item.system.quantidade ?? 0) <= 0) return ui.notifications.warn(`${item.name}: nenhuma unidade restante.`);
   const efeitos = item.getFlag(FH, "efeitos") ?? [];
   const linhas = [];
-  await ator.gastarAcoes(1);
+  await spendResourceAction(ator);
 
   for (const e of efeitos) {
     if (e.tipo === "pv") {
@@ -94,18 +99,14 @@ export async function usarConsumivel(ator, item) {
     }
   }
 
-  // Consome: conjuntos com usos gastam um uso; os demais, uma unidade.
-  if (item.system.usos > 0) {
-    const usos = item.system.usos - 1;
-    await item.update(usos <= 0 ? { "system.usos": 0, "system.quantidade": Math.max(0, item.system.quantidade - 1) } : { "system.usos": usos });
-    linhas.push(`Usos restantes: ${Math.max(0, usos)}.`);
-  } else {
-    await item.update({ "system.quantidade": item.system.quantidade - 1 });
-  }
+  await consumeUse(item);
   await falar(ator, item.name, `<p>${ator.name} usa <strong>${item.name}</strong>.</p>${linhas.map((l) => `<p>${l}</p>`).join("")}${item.system.descricao ? `<p class="se-nota">${item.system.descricao}</p>` : ""}`);
+ });
 }
 
 export function registrarExploracao(apiSE) {
+  apiSE.registrarAcoes('fh-iluminacao',Object.fromEntries(['light-on','light-off','light-refuel'].map(action=>[action,({ator,alvo})=>lightAction(ator,alvo.closest('[data-item-id]').dataset.itemId,action)])));
+  apiSE.registrarAcoes('fh-relogio',{avancar:advanceLightTime});
   apiSE.registrarAcoes("fh-consumiveis", {
     usar: ({ ator, alvo }) => {
       const item = ator.items.get(alvo.closest("[data-item-id]").dataset.itemId);

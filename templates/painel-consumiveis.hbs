@@ -12,3 +12,24 @@
   {{/each}}
 </section>
 {{/if}}
+{{#if luzes.length}}
+<section class="se-painel">
+  <h3>Iluminação</h3>
+  {{#if gm}}<button type="button" data-action="extensao" data-ext="fh-relogio" data-acao="avancar">Avançar tempo do mundo</button>{{/if}}
+  <p class="se-nota">Duração pelo relógio do mundo. Acender, apagar ou reabastecer custa 1 ação em combate. Apagar preserva o combustível restante.</p>
+  {{#each luzes}}
+  <div class="se-linha-item" data-item-id="{{id}}">
+    <img src="{{img}}" alt="">
+    <div class="se-item-info"><strong>{{nome}}</strong><small>{{#if active}}Acesa{{else}}Apagada{{/if}} · {{text}}</small></div>
+    <div class="se-item-acoes">
+      {{#if active}}
+      <button type="button" data-action="extensao" data-ext="fh-iluminacao" data-acao="light-off">Apagar</button>
+      {{else}}
+      <button type="button" data-action="extensao" data-ext="fh-iluminacao" data-acao="light-on">Acender</button>
+      {{#if lamparina}}<button type="button" data-action="extensao" data-ext="fh-iluminacao" data-acao="light-refuel">Reabastecer</button>{{/if}}
+      {{/if}}
+    </div>
+  </div>
+  {{/each}}
+</section>
+{{/if}}

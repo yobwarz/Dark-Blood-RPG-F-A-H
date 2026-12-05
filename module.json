@@ -2,14 +2,18 @@
   "id": "sangue-escuro-fear-and-hunger",
   "title": "Sangue Escuro: Fear & Hunger (Expansão)",
   "description": "Cenário de Fear & Hunger para o Sangue Escuro: limite de ataques, Esquiva, ataques letais e mutilação, Rito da Morte e Moedas do Destino, retorno e Exaustão pela Morte, magia e pactos, fobias, infecção de ferimento, compêndios e criaturas. Cada parte pode ser ligada ou desligada. Obra de fã, gratuita e não oficial.",
-  "version": "0.1.4",
+  "version": "0.1.9",
   "compatibility": {
     "minimum": "13",
     "verified": "13"
   },
   "authors": [
     {
-      "name": "Sangue Escuro"
+      "name": "Yob Warz",
+      "url": "https://github.com/yobwarz",
+      "email": "torredomagoy1@gmail.com",
+      "patreon": "https://www.patreon.com/c/EntrePlanos",
+      "discord": "yobwarz#2320"
     }
   ],
   "esmodules": [
@@ -21,15 +25,20 @@
         "id": "sangue-escuro",
         "type": "system",
         "compatibility": {
-          "minimum": "0.7.0"
+          "minimum": "0.8.19"
         }
       }
     ]
   },
   "styles": [
-    "styles/icones.css"
+    "styles/icones.css",
+    "styles/inventario.css"
   ],
+  "license": "https://github.com/yobwarz/Dark-Blood-RPG-F-A-H/blob/main/LICENSE",
+  "readme": "https://github.com/yobwarz/Dark-Blood-RPG-F-A-H/blob/main/README.md",
+  "bugs": "https://github.com/yobwarz/Dark-Blood-RPG-F-A-H/issues",
+  "changelog": "https://github.com/yobwarz/Dark-Blood-RPG-F-A-H/releases",
   "url": "https://github.com/yobwarz/Dark-Blood-RPG-F-A-H",
   "manifest": "https://raw.githubusercontent.com/yobwarz/Dark-Blood-RPG-F-A-H/main/module.json",
-  "download": "https://raw.githubusercontent.com/yobwarz/Dark-Blood-RPG-F-A-H/v0.1.4/dist/sangue-escuro-fear-and-hunger.zip"
+  "download": "https://raw.githubusercontent.com/yobwarz/Dark-Blood-RPG-F-A-H/v0.1.9/dist/sangue-escuro-fear-and-hunger.zip"
 }

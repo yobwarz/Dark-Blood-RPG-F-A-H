@@ -1,3 +1,5 @@
+import {registerInventory,installInventory} from './inventario.mjs';
+import {installLights} from './iluminacao.mjs';
 import {instalarPedidos,abrirConferencia} from './pedidos.mjs';
 import {registrarIconesItens,corrigirIconesItens} from './icones-itens.mjs';
 import { FH, CENARIO, ativo, parte, adulto, instalarBotoesChat } from "./util.mjs";
@@ -13,6 +15,7 @@ const T = `modules/${FH}/templates`;
 /* ------------------------- configurações (por parte) --------------------- */
 Hooks.once("init", () => {
   if (game.system.id !== "sangue-escuro") return;
+ registerInventory();
 
   registrarIconesItens();
   class PedidosFH extends foundry.applications.api.ApplicationV2 {async render(){await abrirConferencia();return this;}}
@@ -103,6 +106,8 @@ Hooks.once("sangueEscuro.api", (api) => {
 /* ------------------------------- ganchos --------------------------------- */
 Hooks.once("ready", async () => {
   if (game.system.id !== "sangue-escuro") return;
+ installInventory();
+ installLights();
   instalarPedidos();
   instalarBotoesChat();
   ganchosCombate();

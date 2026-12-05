@@ -1,3 +1,4 @@
+import {journalData,readJournal,writeJournal} from './journal-storage.mjs';
 /** Pedidos autenticados pelo hook de criação do servidor. Sockets livres nunca executam efeitos. */
 const FH='sangue-escuro-fear-and-hunger',PAGE='Recibos e operações FH';
 const handlers=new Map(),copy=structuredClone;
@@ -19,15 +20,15 @@ export function atorSolicitante(){return game.user.character??globalThis.canvas?
 async function database(){
  gm();let id=game.settings.get(FH,'bancoPedidos'),d;
  if(id){d=game.journal.get(id);if(!d)throw Error('O livro privado de pedidos FH foi removido. Restaure-o do backup; recibos não serão reiniciados.');}
- else {d=await JournalEntry.create({name:'Fear & Hunger — Recibos do Mestre',ownership:{default:0,[game.user.id]:3},flags:{[FH]:{pedidos:true}},pages:[{name:PAGE,type:'text',ownership:{default:-1},text:{format:1,content:content({schema:1,requests:{},used:{},pending:null})}}]});gm();await game.settings.set(FH,'bancoPedidos',d.id);}
+ else {d=await JournalEntry.create({name:'Fear & Hunger — Recibos do Mestre',ownership:{default:0,[game.user.id]:3},flags:{[FH]:{pedidos:true}},pages:[{name:PAGE,type:'text',ownership:{default:-1},...journalData({schema:1,requests:{},used:{},pending:null})}]});gm();await game.settings.set(FH,'bancoPedidos',d.id);}
  if((d.ownership?.default??0)!==0||list(game.users).some(u=>!u.isGM&&(d.ownership?.[u.id]??0)>0))throw Error('O livro de pedidos FH deve permanecer privado aos Mestres.');
  const p=list(d.pages).find(p=>p.name===PAGE);if(!p)throw Error('Página de recibos FH removida. Restaure o backup.');
  if((p.ownership?.default??-1)>0||list(game.users).some(u=>!u.isGM&&(p.ownership?.[u.id]??-1)>0))throw Error('A página de recibos FH deve permanecer privada.');
  return p;
 }
-export async function lerPedidos(){const p=await database(),s=JSON.parse(decode(p.text.content));if(s.schema!==1||!s.requests||!s.used)throw Error('Formato de recibos FH inválido.');return s;}
+export async function lerPedidos(){const p=await database(),s=readJournal(p);if(s.schema!==1||!s.requests||!s.used)throw Error('Formato de recibos FH inválido.');return s;}
 async function save(s){
- gm();const p=await database(),before=JSON.parse(decode(p.text.content));gm();await p.update({'text.content':content(s)});
+ gm();const p=await database(),before=readJournal(p);gm();await writeJournal(p,s);
  // Só a resposta visual é espelhada no chat; ela nunca autoriza uma ação ou substitui o recibo privado.
  for(const [id,r]of Object.entries(s.requests)){
   if(before.requests[id]?.status===r.status&&before.requests[id]?.note===r.note)continue;
